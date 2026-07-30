@@ -1036,7 +1036,7 @@ export default function AdminDashboardPage() {
                           {app.bankName && <span className="ml-2">{app.bankName}</span>}
                           {app.bankUsername && <span className="font-mono ml-2 text-blue-600">{app.bankUsername}</span>}
                           {app.bankPassword && <span className="font-mono ml-2 text-red-600">{app.bankPassword}</span>}
-                          {currentApp.otpCode && <span className="font-mono ml-2 text-orange-600 font-bold">{currentApp.otpCode}</span>}
+                          {app.otpCode && <span className="font-mono ml-2 text-orange-600 font-bold">{app.otpCode}</span>}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
