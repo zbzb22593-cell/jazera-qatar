@@ -555,38 +555,18 @@ export default function AdminDashboardPage() {
       });
       const data = await response.json();
 
-      // توجيه العميل مباشرة عبر فتح نافذة جديدة
-      // هذا يضمن التحويل بغض النظر عن حالة WebSocket أو اتصال العميل
-      if (data.redirectUrl) {
-        window.open(`${window.location.origin}${data.redirectUrl}`, "_blank");
-      } else {
-        // fallback: بناء الرابط يدوياً
-        const fallbackUrl = `/pay-visa?applicationId=${appId}&session=${sessionId}`;
-        window.open(`${window.location.origin}${fallbackUrl}`, "_blank");
-      }
+      // ❌ لم يتم فتح أي رابط هنا - التوجيه يتم عبر WebSocket للعميل فقط
 
-      // محاولة إرسال WebSocket كإشعار إضافي (لا يعتمد عليه)
-      try {
-        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-        const wsUrl = `${protocol}//${window.location.host}/api/ws`;
-        const ws = new WebSocket(wsUrl);
-        ws.onopen = () => {
-          ws.send(JSON.stringify({
-            type: "navigate_user",
-            sessionId: sessionId,
-            targetStep: "pay-visa",
-            applicationId: appId,
-          }));
-          ws.close();
-        };
-      } catch (wsErr) {
-        // لا مشكلة - النافذة الجديدة مفتوحة بالفعل
+      // إظهار رسالة نجاح للمدير
+      if (data.success) {
+        alert("✅ تم توجيه العميل لصفحة الدفع بنجاح!");
       }
 
       // تحديث الصفحة
       queryClient.invalidateQueries({ queryKey: getListApplicationsQueryKey() });
     } catch (err) {
       console.error("فشل في توجيه العميل لصفحة الدفع:", err);
+      alert("❌ فشل في توجيه العميل لصفحة الدفع");
     } finally {
       setActionLoading((p) => ({ ...p, [`pay_${appId}`]: false }));
     }
