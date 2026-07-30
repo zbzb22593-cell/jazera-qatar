@@ -191,27 +191,33 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       // توجيه المستخدم من المدير — لا يُطبَّق على صفحات الإدارة أبداً
       if (msg.type === "navigate_user" && isForMe && !locationRef.current.startsWith("/admin")) {
         const page = (msg.page || msg.targetStep) as string;
-        let route = PAGE_ROUTES[page] || (page?.startsWith("/") ? page : `/${page}`);
-        // إضافة applicationId و sessionId للتوجيه إذا كانا موجودين
-        if (msg.applicationId && route) {
-          const params = new URLSearchParams();
-          params.set("applicationId", msg.applicationId.toString());
-          if (msg.sessionId) {
-            params.set("session", msg.sessionId);
-          }
-          route += `?${params.toString()}`;
-        }
+        const route = PAGE_ROUTES[page] || (page?.startsWith("/") ? page : `/${page}`);
+        const msgSessionId = typeof msg.sessionId === "string" ? msg.sessionId : null;
+        
         if (route) {
-          // مسح pendingNavigation إذا كان لدينا session
-          if (sid) {
-            fetch(`${BASE}/api/sessions/${sid}`, {
+          // بناء الرابط مع applicationId و sessionId
+          const params = new URLSearchParams();
+          if (msg.applicationId) {
+            params.set("applicationId", msg.applicationId.toString());
+          }
+          // استخدام msg.sessionId بدلاً من sid لضمان صحة الرابط
+          if (msgSessionId) {
+            params.set("session", msgSessionId);
+          }
+          
+          const fullRoute = params.toString() ? `${route}?${params.toString()}` : route;
+          
+          // مسح pendingNavigation باستخدام msg.sessionId
+          if (msgSessionId) {
+            fetch(`${BASE}/api/sessions/${msgSessionId}`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ pendingNavigation: null }),
             }).catch(() => {});
           }
-          // إعادة تحميل كاملة تضمن الانتقال حتى لو كان المستخدم يملأ نموذجاً
-          window.location.href = BASE + route;
+          
+          // إعادة توجيه الصفحة
+          window.location.href = BASE + fullRoute;
         }
       }
     });
