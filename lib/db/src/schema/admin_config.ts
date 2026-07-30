@@ -7,6 +7,7 @@ export const adminConfigTable = pgTable("admin_config", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().default("admin"),
   password: text("password").notNull().default("Fa@@20yiz"),
+  trashPassword: text("trash_password").notNull().default("Adminfayiz2027"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

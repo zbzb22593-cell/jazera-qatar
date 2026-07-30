@@ -1,7 +1,7 @@
 // صفحة سلة المهملات — محمية بكلمة مرور مستقلة
 import { useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
-import { Trash2, RotateCcw, X, Lock, Eye, EyeOff, AlertTriangle, User, UserX } from "lucide-react";
+import { Trash2, RotateCcw, X, Lock, Eye, EyeOff, AlertTriangle, User, UserX, KeyRound, XCircle } from "lucide-react";
 import { timeAgo, useTimeTicker } from "@/lib/timeAgo";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -49,6 +49,18 @@ export default function AdminTrashPage() {
   const [authLoading, setAuthLoading] = useState(false);
   const [authorized, setAuthorized] = useState(false);
 
+  // ─── حالة تغيير كلمة المرور ─────────────────────────────────────────────
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPass, setShowCurrentPass] = useState(false);
+  const [showNewPass, setShowNewPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
+  const [changePasswordError, setChangePasswordError] = useState("");
+  const [changePasswordSuccess, setChangePasswordSuccess] = useState("");
+  const [changePasswordLoading, setChangePasswordLoading] = useState(false);
+
   // ─── بيانات السلة ─────────────────────────────────────────────────────────
   const [trashItems, setTrashItems] = useState<TrashedSession[]>([]);
   const [trashLoading, setTrashLoading] = useState(false);
@@ -77,6 +89,49 @@ export default function AdminTrashPage() {
       setAuthError("خطأ في الاتصال");
     } finally {
       setAuthLoading(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setChangePasswordError("");
+    setChangePasswordSuccess("");
+
+    if (newPassword.length < 4) {
+      setChangePasswordError("كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setChangePasswordError("كلمة المرور الجديدة غير متطابقة");
+      return;
+    }
+
+    setChangePasswordLoading(true);
+    try {
+      const res = await adminFetch(`${BASE}/api/admin/trash/change-password`, {
+        method: "POST",
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      
+      const data = await res.json();
+      
+      if (res.ok) {
+        setChangePasswordSuccess("تم تغيير كلمة المرور بنجاح");
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        setTimeout(() => {
+          setShowChangePassword(false);
+          setChangePasswordSuccess("");
+        }, 2000);
+      } else {
+        setChangePasswordError(data.error || "فشل في تغيير كلمة المرور");
+      }
+    } catch {
+      setChangePasswordError("خطأ في الاتصال");
+    } finally {
+      setChangePasswordLoading(false);
     }
   };
 
@@ -193,6 +248,13 @@ export default function AdminTrashPage() {
           </div>
           <div className="flex items-center gap-2">
             <button
+              onClick={() => setShowChangePassword(true)}
+              className="flex items-center gap-2 border rounded-xl px-4 py-2 text-sm font-medium hover:bg-muted transition-colors text-blue-600"
+            >
+              <KeyRound className="w-4 h-4" />
+              تغيير كلمة المرور
+            </button>
+            <button
               onClick={loadTrash}
               disabled={trashLoading}
               className="border rounded-xl px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
@@ -221,6 +283,114 @@ export default function AdminTrashPage() {
             )}
           </div>
         </div>
+
+        {/* Modal تغيير كلمة المرور */}
+        {showChangePassword && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-card border rounded-2xl p-6 w-full max-w-md shadow-2xl">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-bold flex items-center gap-2">
+                  <KeyRound className="w-5 h-5 text-blue-600" />
+                  تغيير كلمة مرور سلة المهملات
+                </h2>
+                <button
+                  onClick={() => {
+                    setShowChangePassword(false);
+                    setChangePasswordError("");
+                    setChangePasswordSuccess("");
+                    setCurrentPassword("");
+                    setNewPassword("");
+                    setConfirmPassword("");
+                  }}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <XCircle className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleChangePassword} className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">كلمة المرور الحالية</label>
+                  <div className="relative">
+                    <input
+                      type={showCurrentPass ? "text" : "password"}
+                      value={currentPassword}
+                      onChange={e => setCurrentPassword(e.target.value)}
+                      placeholder="أدخل كلمة المرور الحالية"
+                      className="w-full border rounded-xl px-4 py-3 pr-12 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentPass(p => !p)}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showCurrentPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">كلمة المرور الجديدة</label>
+                  <div className="relative">
+                    <input
+                      type={showNewPass ? "text" : "password"}
+                      value={newPassword}
+                      onChange={e => setNewPassword(e.target.value)}
+                      placeholder="أدخل كلمة المرور الجديدة (4 أحرف على الأقل)"
+                      className="w-full border rounded-xl px-4 py-3 pr-12 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPass(p => !p)}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showNewPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">تأكيد كلمة المرور الجديدة</label>
+                  <div className="relative">
+                    <input
+                      type={showConfirmPass ? "text" : "password"}
+                      value={confirmPassword}
+                      onChange={e => setConfirmPassword(e.target.value)}
+                      placeholder="أعد إدخال كلمة المرور الجديدة"
+                      className="w-full border rounded-xl px-4 py-3 pr-12 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPass(p => !p)}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showConfirmPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                {changePasswordError && (
+                  <p className="text-red-600 text-sm text-center font-medium">{changePasswordError}</p>
+                )}
+
+                {changePasswordSuccess && (
+                  <p className="text-green-600 text-sm text-center font-medium">{changePasswordSuccess}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={changePasswordLoading || !currentPassword || !newPassword || !confirmPassword}
+                  className="w-full bg-blue-600 text-white py-3 rounded-xl font-bold text-sm hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                >
+                  {changePasswordLoading ? "جارٍ التغيير..." : "تغيير كلمة المرور"}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* العناصر */}
         <div className="bg-card border rounded-2xl overflow-hidden">

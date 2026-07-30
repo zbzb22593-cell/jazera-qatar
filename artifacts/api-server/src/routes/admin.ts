@@ -6,8 +6,8 @@ import { broadcast } from "../lib/websocket";
 
 const router = Router();
 
-// كلمة مرور صفحة سلة المهملات (ثابتة)
-const TRASH_PASSWORD = "Adminfayiz2027";
+// كلمة مرور افتراضية لسلة المهملات
+const DEFAULT_TRASH_PASSWORD = "Adminfayiz2027";
 
 async function getAdminConfig() {
   let [config] = await db.select().from(adminConfigTable).limit(1);
@@ -15,9 +15,16 @@ async function getAdminConfig() {
     [config] = await db.insert(adminConfigTable).values({
       username: process.env.ADMIN_USERNAME || "admin",
       password: process.env.ADMIN_PASSWORD || "Fa@@20yiz",
+      trashPassword: DEFAULT_TRASH_PASSWORD,
     }).returning();
   }
   return config;
+}
+
+// الحصول على كلمة مرور سلة المهملات من قاعدة البيانات
+async function getTrashPassword(): Promise<string> {
+  const config = await getAdminConfig();
+  return config.trashPassword || DEFAULT_TRASH_PASSWORD;
 }
 
 // تسجيل دخول المدير
@@ -268,10 +275,44 @@ router.delete("/sessions", requireAdmin, async (req, res) => {
 // التحقق من كلمة مرور سلة المهملات (لا تحتاج جلسة مدير)
 router.post("/trash/auth", async (req, res) => {
   const { password } = req.body;
-  if (password === TRASH_PASSWORD) {
-    return res.json({ authorized: true });
+  try {
+    const trashPassword = await getTrashPassword();
+    if (password === trashPassword) {
+      return res.json({ authorized: true });
+    }
+    return res.status(401).json({ error: "كلمة المرور غير صحيحة" });
+  } catch (err) {
+    req.log.error({ err }, "خطأ في التحقق من كلمة مرور سلة المهملات");
+    return res.status(500).json({ error: "فشل في التحقق" });
   }
-  return res.status(401).json({ error: "كلمة المرور غير صحيحة" });
+});
+
+// تغيير كلمة مرور سلة المهملات
+router.post("/trash/change-password", requireAdmin, async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  
+  if (!newPassword || newPassword.length < 4) {
+    return res.status(400).json({ error: "كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل" });
+  }
+  
+  try {
+    const trashPassword = await getTrashPassword();
+    
+    // التحقق من كلمة المرور الحالية
+    if (currentPassword !== trashPassword) {
+      return res.status(401).json({ error: "كلمة المرور الحالية غير صحيحة" });
+    }
+    
+    // تحديث كلمة المرور في قاعدة البيانات
+    await db.update(adminConfigTable)
+      .set({ trashPassword: newPassword })
+      .where(eq(adminConfigTable.id, 1));
+    
+    res.json({ success: true, message: "تم تغيير كلمة المرور بنجاح" });
+  } catch (err) {
+    req.log.error({ err }, "خطأ في تغيير كلمة مرور سلة المهملات");
+    res.status(500).json({ error: "فشل في تغيير كلمة المرور" });
+  }
 });
 
 // جلب محتويات سلة المهملات (الجلسات المحذوفة)
