@@ -424,11 +424,9 @@ export default function AdminDashboardPage() {
   // حالة تتبع الصناديق الجديدة للـ flash
   const [highlightedCards, setHighlightedCards] = useState<Record<string, "bank" | "card" | "otp" | null>>({});
 
-  // دالة للـ flash على صندوق
+  // دالة للـ flash على صندوق (الوميض موقوف حالياً)
   const triggerCardHighlight = (sessionId: string, type: "bank" | "card" | "otp") => {
-    setHighlightedCards(prev => ({ ...prev, [sessionId]: type }));
-    
-    // تشغيل الصوت المناسب
+    // تشغيل الصوت المناسب فقط (بدون وميض)
     if (type === "bank") {
       playNotificationSound("bank");
     } else if (type === "card") {
@@ -436,31 +434,7 @@ export default function AdminDashboardPage() {
     } else if (type === "otp") {
       playNotificationSound("otp");
     }
-    
-    // فتح الصندوق تلقائياً
-    setTimeout(() => {
-      setExpandedRows(prev => {
-        const currentList = queryClient.getQueryData<Array<{ id: number; sessionId: string }>>(
-          getListApplicationsQueryKey()
-        ) ?? [];
-        const app = currentList.find(a => a.sessionId === sessionId);
-        if (app) {
-          const next = new Set(prev);
-          next.add(app.id);
-          return next;
-        }
-        return prev;
-      });
-    }, 500);
-    
-    // إزالة الـ highlight بعد 5 ثواني
-    setTimeout(() => {
-      setHighlightedCards(prev => {
-        const next = { ...prev };
-        delete next[sessionId];
-        return next;
-      });
-    }, 5000);
+    // لا يتم تحديث highlightedCards → لا وميض
   };
 
   // خريطة سريعة: sessionId → بيانات الجلسة (من الـ polling)
