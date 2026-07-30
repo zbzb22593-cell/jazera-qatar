@@ -217,7 +217,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           }
           
           // إعادة توجيه الصفحة
-          window.location.href = BASE + fullRoute;
+          window.location.href = new URL(fullRoute, window.location.origin).href;
         }
       }
     });
