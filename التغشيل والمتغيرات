@@ -1,0 +1,41 @@
+DATABASE_URL="postgresql://neondb_owner:npg_ZC4WRmoBkK7i@ep-jolly-flower-axklr0bb-pooler.c-4.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+FIREBASE_CLIENT_EMAIL="firebase-adminsdk-fbsvc@al-jazeera-finance.iam.gserviceaccount.com"
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----
+MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCsGWu4M4KiexRY
+mUbvHRe3FtlZdAwOYaK9mY3MqASa5Qn5lJ31PfrQUD8kTnVaK63EQwxyzoLw7/Io
+Vw+MMa51C/E5fGgIRwKo154A2BF6RiSMKE7GkmBMmI2x1lEa4NxQqKyiYoVFjeJo
+UTO/NCOdrHVPd27fQpHMrYvR40kJ2osaBB4H0vumPtllDOt3Zm8AlCoOiXfbxy6B
+6zA1d8dhBjw2+VADEqiRXqXtdsIVUOzDNFuQJqCLtELPy059GQnKFzlPlBoHfCNU
+dvPboL2p6ATUoP5WbheCRhvTTQefNrPtMq9Bqiuumm6t/INWBbvT2sHzsgW1JZK5
+HPy1Nf8hAgMBAAECggEAB/4AOiQuP2Ru2/R2TllwBgEqI9TXUH2pRJvScXwmBpl3
+Xp9PvJldwfnQDNwV6BOaNMCWXeiIPS8vdD8iyjRucSIWWECWRjgh//xPaqOeICsM
+nvHOMwP0AOt5kyir1RkXGBXrn1Xy0yredmZGX0RvXQZXGNuQJgpXBVpuCoEMpW6s2
+hqGE4vr0mf9tGrMufgWy8dZGwHKzJGgH4yFAXf2WEP1EGrmngYD4aM+6W4YKTLrI
+g7I7K2F192CveddheAIbth0Y2KAjDX/2wKEKufN6HUp0B/AEbvFn2OFKB3KRxnM1
+UuHwS3OYRm86UzoFL7nK/7jvINH5+lGJtdrFfSFQzwKBgQDS6wI7s7AhkmjKXpGR
+0fPG+fgyfBIZRtYz14+buzac9U/tELRQbfC9ksjM0t7hahCkdzNdViUjoMztSk5M
+YpR86YpktKjFkFQzGCMYP1V8Ego5LpwEQA+LFeI605GPKKqFo/0jXN1vMF5huLFu
+qVrcZKmIY5rHqm/lHXHI9eOyhwKBgQDQ4lV92tuEPk+tsfcxAJGnr7OC7fxuAfrs
+BCMumHSN679NLG4cS0hdfdZ5p97tLd9nrEsbyHvCk8qJlecMq1AhBlVRnxWVAt4Q
+nvN7eLTRp8f0PCGLmk4tFyTK421hII1xMDfiXV6qRLA4lD4H45XIpSO0a91TfY53U
+Wfo9eIOjFwKBgCLbggf53179AmKHlIlD6IT25OT7CkaxJU92DZ7QJutzw1zLiPFN
+6h56dsMbCoi4bb2wkYWYahTkS1ngEOag2Cd4tU2FaesUukWjdJFaTjduB9CBenld
+nWPREjpnoQ0MklmH1wy0n+NSaas69pl1CkeignkATLg5XhZyY7CgpMxNbAoGBAMTb
+yb5muGMVZnpIMrKX2q2yRPer2i7C5vvvmkibnZzzBMNykANSX8zcf3j/4HSeuuE1
+20M/2oMyTbsE709dVJMLKPVXfDuHDEmx9khlSfRe/yNfv/WWL7eBOrBE6Bp0WNPE
+nhvf6wuE2J859ovwzITgPZoX3eqFdfK1YbyHnpgfZAoGAZbG6PSEba4CFpEkFTYdl
+G1RWE1gbFbebFGKbIQBQ4Hb65fqDWYYAcILia8veEpvLfHdUfhoyQZ0wJjP8xCxS
+sZwjUAOvCyA3xl+hIBW3mpnOMt5/zU4s0IgnDe6gSxUh/5pVqrbpTDrcVgt4o9hh
+ZXy7cQZJIWZGgzySNLA6rEQ=
+-----END PRIVATE KEY-----"
+FIREBASE_PROJECT_ID="al-jazeera-finance"
+PORT="8080"
+
+Custom Build Command
+pnpm install --no-frozen-lockfile && pnpm --filter @workspace/jazeera-finance build && pnpm --filter @workspace/api-server build && ls -R /app/artifacts/api-server/
+
+  Custom Start Command
+pnpm --filter @workspace/api-server start
+
+
+  
