@@ -1,14 +1,16 @@
+
 import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import session from "express-session";
 import path from "path";
+import fs from "fs";
 import router from "./routes";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
 
-// الخادم يعمل خلف بروكسي Replit — ضروري لكوكيز الجلسة الآمنة
+// الخادم يعمل خلف بروكسي Render
 app.set("trust proxy", 1);
 
 app.use(
@@ -45,27 +47,43 @@ app.use(
       secure: process.env.NODE_ENV === "production",
       httpOnly: true,
       sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      maxAge: 24 * 60 * 60 * 1000, // 24 ساعة
+      maxAge: 24 * 60 * 60 * 1000,
     },
   }),
 );
 
-// Serve static files from jazeera-finance frontend
-const frontendPath = process.env.NODE_ENV === "production"
-  ? path.resolve("/app/artifacts/jazeera-finance/dist/public")
-  : path.resolve("/workspace/project/newjazera2/artifacts/jazeera-finance/dist/public");
+// تحديد مسار ملفات الواجهة تلقائياً
+const frontendCandidates = [
+  path.resolve(
+    process.cwd(),
+    "artifacts/jazeera-finance/dist/public",
+  ),
+  path.resolve(
+    __dirname,
+    "../../jazeera-finance/dist/public",
+  ),
+];
+
+const frontendPath = frontendCandidates.find((candidate) =>
+  fs.existsSync(path.join(candidate, "index.html")),
+);
+
+if (!frontendPath) {
+  throw new Error(
+    `Frontend index.html not found. Checked: ${frontendCandidates.join(", ")}`,
+  );
+}
+
+logger.info({ frontendPath }, "Frontend directory found");
+
+// تقديم ملفات الواجهة
 app.use(express.static(frontendPath));
 
-// Serve API routes
+// مسارات API
 app.use("/api", router);
 
-// Serve index.html for all other routes (SPA support)
+// دعم التنقل داخل تطبيق الواجهة SPA
 app.get("/{*path}", (req, res) => {
-  res.sendFile(path.join(frontendPath, "index.html"));
-});
-
-// Also handle root path
-app.get("/", (req, res) => {
   res.sendFile(path.join(frontendPath, "index.html"));
 });
 
